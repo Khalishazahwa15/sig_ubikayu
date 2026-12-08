@@ -1,0 +1,6 @@
+# Catatan Revisi SIG Lampung – Iterasi 3 (Final)
+
+1. **Pengisian Data Estimasi Bulanan (2023–2026):** Seluruh bulan kosong dari Januari 2023 hingga Desember 2026 pada `titik_sentra_ubi_kayu.geojson` telah diisi dengan data estimasi interpolasi historis yang realistis, sementara data faktual (`2024-12`, `2025-05`, `2026-05`) tetap dipertahankan keasliannya.
+2. **Penanda Visual & Atribut `is_dummy`:** Setiap titik yang menggunakan data estimasi ditandai dengan atribut `is_dummy: true`, menampilkan garis batas putus-putus pada marker peta, keterangan di legenda kartografi, serta peringatan/badge **"Data Estimasi / Simulasi"** di dalam popup titik. Jika pengguna memperbarui harga titik melalui form WebGIS, statusnya otomatis berubah menjadi data tercatat asli (`is_dummy: false`).
+3. **Validasi Periode Maksimal (Desember 2026):** Filter periode dan form tambah periode dibatasi maksimal hingga **Desember 2026 (`2026-12`)** untuk mencegah input data masa depan, sementara input mundur (*backdate*) periode 2023–2026 tetap diizinkan.
+4. **Pembersihan Paket Proyek:** Berkas `node_modules/`, `server.js`, dan `package.json` telah dihapus agar arsip jauh lebih ringan dan bersih untuk dijalankan langsung menggunakan Apache/PHP di Laragon.
