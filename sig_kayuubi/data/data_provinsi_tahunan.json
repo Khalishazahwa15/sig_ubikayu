@@ -1,0 +1,27 @@
+{
+  "2021": {
+    "produksi_ton": 5846981,
+    "luas_panen_ha": 221710,
+    "produktivitas_ton_ha": 26.37
+  },
+  "2022": {
+    "produksi_ton": 6194601,
+    "luas_panen_ha": 225465,
+    "produktivitas_ton_ha": 27.47
+  },
+  "2023": {
+    "produksi_ton": 7372786,
+    "luas_panen_ha": 257261,
+    "produktivitas_ton_ha": 28.66
+  },
+  "2024": {
+    "produksi_ton": 7906179,
+    "luas_panen_ha": 268236,
+    "produktivitas_ton_ha": 29.47
+  },
+  "2025": {
+    "produksi_ton": 7523295,
+    "luas_panen_ha": 223221,
+    "produktivitas_ton_ha": 33.7
+  }
+}
