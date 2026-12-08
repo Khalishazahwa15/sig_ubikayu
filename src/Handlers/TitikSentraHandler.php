@@ -31,7 +31,27 @@ final class TitikSentraHandler
              ORDER BY t.id'
         );
         $stmt->execute([':periode' => $kode]);
-
+        // Mengambil seluruh histori harga untuk dashboard Ringkasan.
+        $riwayat = [];
+        
+        $hist = Database::pdo()->query(
+            'SELECT titik_id, kode_periode, harga_beli, rafaksi_persen,
+                    harga_bersih, jenis_data, is_dummy, sumber_data
+             FROM harga_histori_ubikayu
+             ORDER BY titik_id, kode_periode'
+        );
+        
+        foreach ($hist->fetchAll() as $h) {
+            $riwayat[(int) $h['titik_id']][$h['kode_periode']] = [
+                'harga_beli' => (float) $h['harga_beli'],
+                'rafaksi_persen' => (float) $h['rafaksi_persen'],
+                'harga_bersih' => $h['harga_bersih'] !== null
+                    ? (float) $h['harga_bersih'] : null,
+                'jenis_data' => $h['jenis_data'],
+                'is_dummy' => (bool) $h['is_dummy'],
+                'sumber_data' => $h['sumber_data'],
+            ];
+        }
         $features = [];
         foreach ($stmt->fetchAll() as $r) {
             $lat = (float) $r['latitude'];
@@ -61,6 +81,7 @@ final class TitikSentraHandler
                     'is_dummy' => (bool) $r['is_dummy'],
                     'sumber_data' => $r['sumber_data'] ?? 'Belum ada data harga tercatat pada periode ini',
                     'kelas_harga' => Pricing::kelas($net, $periode),
+                    'riwayat_harga' => (object) ($riwayat[(int) $r['id']] ?? []),
                 ],
             ];
         }
