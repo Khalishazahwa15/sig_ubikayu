@@ -437,7 +437,7 @@ function formatMonthYear(kodePeriode) {
     return String(kodePeriode || '');
 }
 
-const MAX_ALLOWED_PERIOD = '2026-12';
+const MAX_ALLOWED_PERIOD = '2036-12';
 
 function getSortedPeriods() {
     return [...periodsList]
@@ -1366,8 +1366,9 @@ function populateProductionSelectors() {
 
 function renderProductionCrud() {
     const body=document.getElementById('productionCrudBody'); if(!body)return;
-    const rows=productionOverrides.slice().sort((a,b)=>String(b.tahun).localeCompare(String(a.tahun))||a.kabupaten.localeCompare(b.kabupaten,'id'));
-    body.innerHTML=rows.length?rows.map(r=>`<tr><td>${escapeHtml(r.kabupaten)}</td><td>${r.tahun}</td><td>${formatStatsNumber(r.luas_panen_ha,2)}</td><td>${formatStatsNumber(r.produksi_ton,2)}</td><td>${formatStatsNumber(r.produktivitas_ton_ha,3)}</td><td><button type="button" class="btn btn-outline-sm" data-edit-production="${r.id}">Edit</button> <button type="button" class="btn btn-danger-sm" data-delete-production="${r.id}">Hapus</button></td></tr>`).join(''):'<tr><td colspan="6">Belum ada data tambahan. Data sumber awal tetap tampil pada tabel statistik.</td></tr>';
+    const selYear=String(document.getElementById('statsYear')?.value||'');
+    const rows=productionOverrides.filter(r=>!selYear||String(r.tahun)===selYear).slice().sort((a,b)=>String(b.tahun).localeCompare(String(a.tahun))||a.kabupaten.localeCompare(b.kabupaten,'id'));
+    body.innerHTML=rows.length?rows.map(r=>`<tr><td>${escapeHtml(r.kabupaten)}</td><td>${r.tahun}</td><td>${formatStatsNumber(r.luas_panen_ha,2)}</td><td>${formatStatsNumber(r.produksi_ton,2)}</td><td>${formatStatsNumber(r.produktivitas_ton_ha,3)}</td><td><button type="button" class="btn btn-outline-sm" data-edit-production="${r.id}">Edit</button> <button type="button" class="btn btn-danger-sm" data-delete-production="${r.id}">Hapus</button></td></tr>`).join(''):`<tr><td colspan="6">Belum ada data tambahan untuk tahun ${selYear}. Data sumber awal tetap tampil pada tabel statistik.</td></tr>`;
 }
 
 function resetProductionForm(){const f=document.getElementById('productionForm');f?.reset();document.getElementById('productionRecordId').value='';document.getElementById('productionForm')?.classList.add('hidden');document.getElementById('productionProductivity').value='';}
@@ -1418,7 +1419,7 @@ function initEventListeners() {
     document.getElementById('navStatistik')?.addEventListener('click', () => setMainView('stats'));
     document.getElementById('dashboardYear')?.addEventListener('change', renderDashboard);
     document.getElementById('btnExportStats')?.addEventListener('click', exportStatisticsCsv);
-    document.getElementById('statsYear')?.addEventListener('change', renderProductionStatistics);
+    document.getElementById('statsYear')?.addEventListener('change', () => { renderProductionStatistics(); renderProductionCrud(); });
     document.getElementById('btnExportPrice')?.addEventListener('click', exportPriceCsv);
     document.getElementById('btnPrintPrice')?.addEventListener('click', printPriceReport);
     document.getElementById('btnPrintReport')?.addEventListener('click', () => { const y=document.getElementById('statsYear')?.value||'2025'; const rows=getAnnualStatsRows(y); const csvRows=[['Kabupaten/Kota','Luas Panen (ha)','Produksi (ton)','Produktivitas (ton/ha)'],...rows.map(r=>[r.name,r.luas_panen_ha,r.produksi_ton,r.produktivitas_ton_ha])]; const w=window.open('','_blank'); if(!w){alert('Izinkan pop-up browser untuk membuat PDF.');return;} const body=csvRows.slice(1).map(r=>`<tr>${r.map(v=>`<td>${escapeHtml(v)}</td>`).join('')}</tr>`).join(''); w.document.write(`<html><meta charset="utf-8"><title>Statistik Produksi ${y}</title><style>body{font:12px Arial;padding:28px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd6e0;padding:8px}</style><h1>Statistik Produksi Ubi Kayu ${y}</h1><table><tr><th>Kabupaten/Kota</th><th>Luas Panen</th><th>Produksi</th><th>Produktivitas</th></tr>${body}</table><script>window.onload=()=>window.print()<\/script></html>`);w.document.close(); });
@@ -1704,6 +1705,16 @@ function initEventListeners() {
     if (pHarga) pHarga.addEventListener('input', updatePeriodPreview);
     if (pRaf) pRaf.addEventListener('input', updatePeriodPreview);
 
+    // Isi pilihan Tahun Data Pertanian 2021-2036 (sama dengan filter statistik)
+    const pTahunData = document.getElementById('period_tahun_data');
+    if (pTahunData && !pTahunData.options.length) {
+        const lastYr = Math.max(2036, new Date().getFullYear() + 10);
+        for (let y = 2021; y <= lastYr; y++) {
+            pTahunData.add(new Option(y === 2025 ? '2025 (Satu Data)' : String(y), String(y), y === 2025, y === 2025));
+        }
+        pTahunData.value = '2025';
+    }
+
     if (btnOpenAddPeriod && addPeriodModal) {
         btnOpenAddPeriod.addEventListener('click', () => {
             updatePeriodPreview();
@@ -1724,7 +1735,7 @@ function initEventListeners() {
             const code = document.getElementById('period_kode').value.trim();
             const nama = document.getElementById('period_nama').value.trim();
             if (code > MAX_ALLOWED_PERIOD) {
-                alert('Periode masa depan (di atas Desember 2026) tidak diperbolehkan.');
+                alert('Periode masa depan (di atas Desember 2036) tidak diperbolehkan.');
                 return;
             }
             const tahunData = document.getElementById('period_tahun_data').value;
