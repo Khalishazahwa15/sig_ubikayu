@@ -108,7 +108,8 @@ final class TitikSentraHandler
         }
         $lat = (float) $in['latitude'];
         $lng = (float) $in['longitude'];
-        if (!Geo::kabupatenAt($lat, $lng)) {
+        $kabFeature = Geo::kabupatenAt($lat, $lng);
+        if (!$kabFeature) {
             Http::error('Koordinat lokasi berada di luar batas wilayah Provinsi Lampung!');
         }
 
@@ -116,12 +117,15 @@ final class TitikSentraHandler
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                'INSERT INTO titik_sentra_ubikayu (nama_lokasi, jenis_pembeli, kabupaten, kecamatan, latitude, longitude, kode_pabrik)
-                 VALUES (:nama, :jenis, :kab, :kec, :lat, :lng, :kode)
+                'INSERT INTO titik_sentra_ubikayu (nama_lokasi, jenis_pembeli, kabupaten, kecamatan, produksi_kab_ton, keyakinan_lokasi, sumber_koordinat, latitude, longitude, kode_pabrik)
+                 VALUES (:nama, :jenis, :kab, :kec, :prod, :yakin, :sumberk, :lat, :lng, :kode)
                  RETURNING id'
             );
             $stmt->execute([
                 ':nama' => $nama, ':jenis' => $jenis, ':kab' => $kab, ':kec' => $kec,
+                // Produksi kabupaten diambil otomatis dari poligon wilayah tempat titik berada.
+                ':prod' => (float) ($kabFeature['properties']['produksi_kab_ton'] ?? 0),
+                ':yakin' => 'Input pengguna', ':sumberk' => 'Input pengguna WebGIS',
                 ':lat' => $lat, ':lng' => $lng,
                 ':kode' => trim((string) ($in['kode_pabrik'] ?? '')) ?: null,
             ]);
