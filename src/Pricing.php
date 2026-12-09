@@ -24,11 +24,11 @@ final class Pricing
         return 'Rendah (Merah)';
     }
 
-    /** Periode terbaru yang boleh diinput: bulan berjalan (WIB), minimal 2026-12. */
+    /** Periode terbaru yang boleh diinput: bulan berjalan (WIB), minimal 2036-12. */
     public static function maxPeriode(): string
     {
         $now = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->format('Y-m');
-        return max($now, '2026-12');
+        return max($now, '2036-12');
     }
 
     /** Ambil semua periode, urut kode_periode, dengan threshold bertipe float. */
