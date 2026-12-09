@@ -25,7 +25,7 @@ sig-lampung/
 │
 ├── database/
 │   ├── schema.sql           ← struktur tabel + fungsi PostGIS
-│   └── seed.sql             ← data awal (48 periode, 25 pabrik, 18 titik, 864 harga)
+│   └── seed.sql             ← data awal (48 periode, 25 pabrik, 23 titik, 1.104 harga)
 ├── data/                    ← data sumber (JSON/GeoJSON) untuk seed + batas kabupaten
 ├── scripts/generate_seed.py ← bangun ulang seed.sql dari folder data/
 │
